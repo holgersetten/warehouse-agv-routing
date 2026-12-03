@@ -29,7 +29,7 @@ for name, algorithm in algorithms.items():
 
     end_time = perf_counter()
 
-    result["exec_time_ms"] = (end_time - start_time) * 1000
+    result["execution_time_ms"] = (end_time - start_time) * 1000
 
     print(f"\n{name}")
 

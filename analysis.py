@@ -9,7 +9,7 @@ IMG_DIR.mkdir(parents=True, exist_ok=True)
 MAP_KEYS = ["width", "height", "density", "seed"]
 
 def load_data():
-    return pd.read_csv("results.csv")
+    return pd.read_csv("results/results.csv")
 
 def validate_data(df):
     print("\n--- DATA VALIDATION ---")
@@ -89,8 +89,68 @@ def analyse_feasibility(df):
     plt.savefig(IMG_DIR / "feasibility.png", dpi=300)
     plt.show()
 
+def analyse_efficiency(df):
+    print("\n--- RQ1: COMPUTATIONAL EFFICIENCY ---")
+
+    metrics = {
+        "execution_time_ms" : "Execution time (ms)",
+        "expanded_nodes" : "Expanded nodes",
+        "peak_frontier_size" : "Peak frontier size"
+    }
+
+    for status in ["SUCCESS", "NO_PATH"]:
+        subset = df[df["status"] == status]
+
+        summary = subset.groupby(
+            ["width", "density", "algorithm"]
+        )[list(metrics.keys())].mean()
+
+        print(f"\n{status}:")
+        print(summary.round(3))
+
+        for metric, label in metrics.items():
+            fig, axes = plt.subplots(
+                1, 3, figsize=(15, 5)
+            )
+
+            for ax, size in zip(axes, [20, 50, 100]):
+                size_data = subset[
+                    subset["width"] == size
+                ]
+
+                table = size_data.groupby(
+                    ["density", "algorithm"]
+                )[metric].mean().unstack()
+
+                if table.empty:
+                    ax.set_title(f"{size}x{size}: No data")
+                    continue
+
+                table.plot(
+                    ax=ax,
+                    marker="o"
+                )
+
+                ax.set_title(f"{size}x{size}")
+                ax.set_xlabel("Obstacle density")
+                ax.set_ylabel(label)
+                ax.set_xticks([0, 0.1, 0.2, 0.3, 0.4])
+                ax.set_xticklabels(["0%", "10%", "20%", "30%", "40%"])
+                ax.grid(alpha=0.3)
+
+            fig.suptitle(f"{label} - {status}")
+
+            plt.tight_layout()
+            plt.savefig(
+                IMG_DIR / f"{metric}_{status.lower()}.png",
+                dpi=300
+            )
+            plt.show()
+            plt.close(fig)
+
 if __name__ == "__main__":
     df = load_data()
     validate_data(df)
     validate_algorithms(df)
     analyse_feasibility(df)
+    analyse_efficiency(df)
