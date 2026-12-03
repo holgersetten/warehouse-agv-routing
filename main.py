@@ -1,6 +1,7 @@
 from warehouse import Warehouse
 from search import bfs, gbfs, astar
 from visualization import visualize
+from time import perf_counter
 
 warehouse = Warehouse(
     width=10,
@@ -22,7 +23,13 @@ algorithms = {
 }
 
 for name, algorithm in algorithms.items():
+    start_time = perf_counter()
+
     result = algorithm(warehouse)
+
+    end_time = perf_counter()
+
+    result["exec_time_ms"] = (end_time - start_time) * 1000
 
     print(f"\n{name}")
 

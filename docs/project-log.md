@@ -304,6 +304,12 @@ Fixed random seeds ensure reproducibility.
 
 All three algorithms are evaluatd on identical maps. Infeasible maps are retained.
 
+### Runtime measurement
+
+Execution time is measured using Python's perf_counter() and reported in milliseconds.
+
+Only the execution of the search algorithm is timed. Map generation, console output and visualisation are excluded from the measurement.
+
 ## 6. Results
 
 Present results with figures and/or tables.
