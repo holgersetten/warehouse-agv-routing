@@ -351,6 +351,20 @@ Present results with figures and/or tables.
 Include at least one plot/table that directly addresses
 each research question.
 
+### Data validation
+
+The dataset contains 4500 observations, representing 45000 algortihm executions across 1500 map instances.
+
+No duplicate observations were identified.
+
+Missing values occur only in path_length, with 1407 missing values corresponding to unsuccessful searches.
+
+No observations were removed during data cleaning.
+
+All three algorithms agreed on the feasibility of every map instance. BFS and A* returned identical path lengths on all solvable maps. GBFS never returned a shorter path than BFS.
+
+No inconsistencies were identified.
+
 ### Initial pilot experiment
 
 Grid size: 10x10
@@ -370,6 +384,16 @@ GBFS expanded 68,5% fewer nodes than BFS, while A* expanded 26.0% fewer nodes.
 However, both informed search algorithms had a larger peak frontier size than BFS.
 
 These preliminary results are based on a single map instance and cannot be generalised.
+
+### Map feasibility
+
+![Map_feasibility](img/feasibility.png)
+
+Map feasibility decreases substantially as obstacle density increases.
+
+Approximately 87% of maps remain solvable at 20% obstacle density, compared to approximately at 30% and only 3-8% at 40%.
+
+The three grid sizes exhibit similar trends, suggesting that obstacle densit has a stronger influence on feasibility within the tested settings.
 
 ## 7. Discussion
 
