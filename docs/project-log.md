@@ -310,6 +310,35 @@ Execution time is measured using Python's perf_counter() and reported in millise
 
 Only the execution of the search algorithm is timed. Map generation, console output and visualisation are excluded from the measurement.
 
+Each algorithm is executed 10 times per map instance. The median execution time is recorded to reduce the influence of outliers.
+
+The execution order of the algorithms is randomised for each repetition using a fixed seed (42) to reduce potential order effects and ensure reprouducibility.
+
+### Experimental protocol
+
+A full factorial experimental design is used, combining three grid sizes, five obstacle densities and 100 random seeds.
+
+All three search algorithms are evaluated on each map instance, with 10 repitions per algorithm.
+
+This results in:
+- 1500 map instances
+- 45000 algorithm executions
+- 4500 observations in the final dataset
+
+Each observation records:
+- Algorithm and map parameters
+- Search status
+- Path length
+- Expanded nodes
+- Peak frontier size
+- Median execution time in milliseconds
+- Number of repetitions
+
+Results are exported to CSV for exploratory data analysis.
+
+Infeasible instances are retained, with missing path
+lengths rather than zero-length paths.
+
 ## 6. Results
 
 Present results with figures and/or tables.
