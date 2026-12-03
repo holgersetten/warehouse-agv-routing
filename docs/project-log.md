@@ -75,6 +75,32 @@ Describe what you implemented and why.
 - **Key design choices (and **Rationale**):** [TODO]
 - **Hyperparameters / settings:** [TODO]
 
+### Breadth-First Search (BFS)
+
+BFS uses a FIFO queue to explore states in order of increasing depth. A visited set prevents repeated state exploration, while a parent dictionary enables path reconstruction.
+
+Under uniform movement costs, BFS guarantees an optimal path and therefore serveres as our baseline.
+
+### Greedy Best-First Search (GBFS)
+
+GBFS uses a priority queue to select the state with the lowest estimated distance to the goal.
+
+Manhattan distance is used as the heuristic because the environment permits only cardinal movements.
+
+Unlike BFS, GBFS does not guarantee an optimal path, as accumulated path cost is not considered.
+
+States with equal heuristics values are ordered lexicographically by their coordinates.
+
+### A* Search
+
+A* uses a priority queue ordered by the evaluation function f(n) = g(n) + h(n), where g(n) is the accumulated path cost and h(n) is the Manhattan distance to the goal.
+
+Previously discovered states are updates when a lower-cost path is found. Outdated queue entries are ignored.
+
+Manhattan distance is admissible and consistent under four-directional movement with unit costs. Therefore, A* guarantees an optimal path in our environment.
+
+States with equal priorities are ordered lexicographically by their coordinates.
+
 ### Status Model 1
 
 | Design choice | Selected approach |
@@ -290,6 +316,26 @@ Present results with figures and/or tables.
 
 Include at least one plot/table that directly addresses
 each research question.
+
+### Initial pilot experiment
+
+Grid size: 10x10
+Obstacle density: 20% (0.2)
+Random seed: 42
+
+| Metric | BFS | GBFS | A* |
+| --- | ---: | ---: | ---: |
+| Path length | 18 | 18 | 18 |
+| Expanded nodes | 73 | 23 | 54 |
+| Peak frontier size | 8 | 16 | 16 |
+
+All three algorithms found an optimal path.
+
+GBFS expanded 68,5% fewer nodes than BFS, while A* expanded 26.0% fewer nodes.
+
+However, both informed search algorithms had a larger peak frontier size than BFS.
+
+These preliminary results are based on a single map instance and cannot be generalised.
 
 ## 7. Discussion
 
