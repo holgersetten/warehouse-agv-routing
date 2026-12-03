@@ -1,0 +1,415 @@
+# Project Report Template (4–8 pages)
+
+> Replace bracketed placeholders like [TODO: ...].
+> Keep the report concise and focused on one clear
+> research question.
+
+## Title and Authors
+
+- **Title:** [TODO: Short descriptive title]
+- **Course / Topic:** [TODO: e.g., AI2a --- Search]
+- **Team:** Holger Setten, n. 226092
+- **Repository:** https://github.com/holgersetten/warehouse-agv-routing/
+
+## Abstract (≈ 150–250 words)
+
+- **Problem:** [TODO]
+- **Method:** [TODO]
+- **Key results:** [TODO]
+- **Main limitations:** [TODO]
+
+## 1. Introduction
+
+- **Research question(s) (RQ1, RQ2, ...):** [TODO]
+- **Contributions (bullet list):** [TODO]
+
+### Computational efficiency
+
+**RQ1**:
+>"How does obstacle density influence the computational efficiency of BFS, GBFS and A*?"
+
+**Metrics**:
+- Execution time
+- Expanded nodes
+- Peak frontier size (proxy for memory usage)
+
+**H1**: GBFS and A* are expected to expand fewer nodes than BFS on solvable maps. However, their relative advantage is expected to decrease as obstacle density increases (because Manhattan distance does not take obstacles into consideration).
+
+### Efficiency-optimality trafe-off
+
+**RQ2**:
+
+>"What is the trade-off between computational efficiency and path optimality for BFS, GBFS and A* across different obstacle densities?"
+
+**Metrics**:
+- Path length
+- Relative optimality gap (percentage deviation from the optimal path)
+- Expanded nodes
+
+**H2**: GBFS is expected to expand fewer nodes than A*, but may produce longer paths. BFS and A* are expected to consistently find optimal paths whenever a solution exists (because GBFS prioritises estimated distance to the goal without considering accumulated cost).
+
+## 2. Related Work / Background
+
+- Summarize key references needed to understand the problem.
+- Explain if and how your work differs (problem setting,
+  method, evaluation, constraints, etc.).
+
+## 3. Problem Definition
+
+Clearly define the computational problem you are solving.
+
+- **Assumptions:** [TODO]
+- **Objective / cost function:** [TODO]
+- **Baselines (if any):** [TODO]
+
+If applicable, provide a formalization (e.g., state space,
+action set, transition model, reward/cost, termination
+condition).
+
+## 4. Method
+
+Describe what you implemented and why.
+
+- **Approach overview:** [TODO]
+- **Algorithms / models:** [TODO]
+- **Key design choices (and **Rationale**):** [TODO]
+- **Hyperparameters / settings:** [TODO]
+
+### Breadth-First Search (BFS)
+
+BFS uses a FIFO queue to explore states in order of increasing depth. A visited set prevents repeated state exploration, while a parent dictionary enables path reconstruction.
+
+Under uniform movement costs, BFS guarantees an optimal path and therefore serveres as our baseline.
+
+### Greedy Best-First Search (GBFS)
+
+GBFS uses a priority queue to select the state with the lowest estimated distance to the goal.
+
+Manhattan distance is used as the heuristic because the environment permits only cardinal movements.
+
+Unlike BFS, GBFS does not guarantee an optimal path, as accumulated path cost is not considered.
+
+States with equal heuristics values are ordered lexicographically by their coordinates.
+
+### A* Search
+
+A* uses a priority queue ordered by the evaluation function f(n) = g(n) + h(n), where g(n) is the accumulated path cost and h(n) is the Manhattan distance to the goal.
+
+Previously discovered states are updates when a lower-cost path is found. Outdated queue entries are ignored.
+
+Manhattan distance is admissible and consistent under four-directional movement with unit costs. Therefore, A* guarantees an optimal path in our environment.
+
+States with equal priorities are ordered lexicographically by their coordinates.
+
+### Status Model 1
+
+| Design choice | Selected approach |
+|------------|------------|
+| Warehouse layout| Random obstacles|
+| State space| Coordinates (x, y)|
+| # robots| 1|
+| Action space| Four directions|
+| Movement cost| 1 per valid movement |
+| Observation space| Full observability|
+| Initial state| Down-left corner|
+| Goal state| Right-up corner|
+| Transition model| Deterministic |
+| Objective function| Shortest path|
+| Infeasible instances| Retained|
+| Search algorithms | BFS, GBFS and A*|
+
+### Descision 01: Warehouse layout
+
+I will initially implement a grid environment with randomly distributed obstacles.
+
+**Rationale**:
+- Lower initial implementation complexity.
+- Direct control over density.
+- Easier testing and verification of search algorithms.
+- Reproducible experimental conditions.
+
+The environment will be designed independently of the map generation method, allowing structured warehouse layouts to be introduced later.
+
+Structured layouts are a planned extension, not part of the initial implementation.
+
+### Descision 02: State representation and movement cost
+
+The state of the AGV is represented as a coordinate pair (x, y) in a two-dimensional grid.
+
+Assumption:
+- A single AGV operates in the environment.
+- Obstacles are static.
+- Each valid movement has a unit cost of 1.
+- Orientation, velocity, battery level and energy consumption are not explicitly modelled.
+
+**Rationale**:
+- Reduces the complexity of the state space.
+- Allows a controlled comparison of search algorithms.
+- Establishes a simple baseline for future extensions.
+
+### Descision 03: Action space
+
+The AGV operates in a 4-connected grid, allowing movement in four cardinal directions:
+North, South, East and West.
+
+Each valid movement has a unit cost of 1.
+
+**Rationale**:
+- Represents movement along warehouse aisles.
+- Ensures uniform movement distances and costs.
+- Avoids diagonal corner-cutting.
+- Allows the use of Manhattan distance as an admissible and consistent heuristic for A*.
+
+Diagonal movements are excluded from the initial model.
+
+### Descision 04: Observation space
+
+The environment is fully observable. The AGV has complete knowledge of the warehouse layout, including all obstacles, its current position and the goal position.
+
+Route planning is performed before movement begins.
+
+**Rationale**:
+- Enables a controlled comparison of search algorithms.
+- Eliminates uncertainty cause by limited sensing.
+- Avoids the additional complexity of online replanning.
+
+Partial observability is a potential future extension.
+
+### Descision 05: Initial state and goal test
+Both states is fixed:
+- Initial state: (0, H-1)
+- Goal state: (W-1, 0)
+
+W and H represent the width and height of the warehouse.
+
+Both cells must remain free of obstacles.
+
+The goal is reached when the AGV occupies the exact goal cell.
+
+**Rationale**:
+- Ensures consistent experimental conditions.
+- Enables controlled comparisons across maps.
+- Removes start and goal placement as an additional experimental variable.
+
+### Descision 06: Transition model
+
+The environment is deterministic. Every valid action moves the AGV exactly one cell in the chosen cardinal direction.
+
+Constraints:
+- The AGV cannot move outside the grid boundaries.
+- The AGV cannot enter cells occupied by obstacles.
+- Obstacles occupy entire grid cells.
+- Invalid actions are excluded from the search.
+
+**Rationale**:
+- Ensures predictable state transitions
+- Simplifies verification of search algorithms.
+- Isolates algorithm performance from physical uncertainty.
+
+Stochastic movements are excluded from the initial model.
+
+### Descision 07: Objective function
+
+The objective is to minimise the total path cost from the initial state to the goal state:
+
+$$
+C(P)=\sum_{i=1}^{n}c_i=n,
+$$
+
+where n is the number of movements.
+
+Since, in the initial model, every valid movement has a unit cost of 1, minimising path cost is equivalent to minimising the number of movements.
+
+**Rationale**:
+- Provides a clear and measureable objective.
+- Enables direct comparison of solution quality.
+- Is consistent with the uniform movement cost.
+
+Travel time, energy consumption and collision risk are not explicitly optipmised in the intial model.
+
+### Descision 08: Infeasible instances
+
+Maps without a valid path between initial state and goal state are retained in the experiments.
+
+Search algorithms return NO_PATH when the search space is exhausted without reaching the goal.
+
+If a time limit is introduced, TIMEOUT is reported separately from NO_PATH.
+
+Runtime and expanded nodes are recorded for both solvable and unsolvable instances.
+
+**Rationale**:
+- Avoids selection bias towards solvable maps.
+- Allows evaluation of unsuccessful searches.
+- Enables analysis of how obstacle density affects map feasibility.
+
+### Descision 09: Search algorithms
+
+The initial model will compare three search algorithms:
+- Breadth-First Search (BFS)
+- Greedy Best-First Search (GBFS)
+- A* Search
+
+BFS serves as an uninformed, optimal baseline.
+
+GBFS prioritises states based on their estimated distance to the goal, without guarenteeing optimality.
+
+A* combines accumulated path cost with estimated remaining cost to find an optimal path.
+
+Both GBFS and A* use Manhattan distance as their heuristic function.
+
+**Rationale**:
+- Compare informed and uninformed search.
+- Investigate computational efficiency.
+- Investigate the trade-off between search efficiency and solution quality.
+- Avoid redundant algorithms such as UCS under uniform movement costs.
+
+
+## 5. Experimental Setup
+
+Explain how you test your method.
+
+- **Data / simulation environment:** [TODO]
+- **Train/validation/test split (if relevant):** [TODO]
+- **Metrics (and why they answer the research question):** [TODO]
+- **Protocol (number of runs, time limits, stopping criteria):** [TODO]
+- **Hardware / runtime environment (optional but useful):** [TODO]
+
+### Decision 10: Experimental parameters
+| Parameter | Value |
+| --- | --- |
+| Grid sizes (20x20, 50x50, 100x100) | 3 |
+| Obstacle densities (0%, 10%, 20%, 30%, 40%) | 5 |
+| Map instaces per combination | 100 |
+| Search algorithms (BFS, GBFS, A*) | 3 |
+| **Total algorithm executions** | **4500** |
+
+**Rationale**:
+- Multiple grid sizes allow investigation of scalability
+- Varying obstacle density directly addresses RQ1 and RQ2
+- Repeated experiments reduce the influence of individual random map configurations.
+- Maps without obstacles serve as a control condition.
+- High obstacle densities allow investigation of infeasible instances.
+
+All algorithms are evaluated on identical map instances to ensure a fair comparison.
+
+The parameters will be evaluated through pilot experiments before the final experimental runs.
+
+### Decision 11: Map generation
+
+Obstacles are randomly sampled from eligible grid cells without replacement until the specified obstacle is reached.
+
+The initial and goal cells are excluded from sampling.
+
+Fixed random seeds ensure reproducibility.
+
+All three algorithms are evaluatd on identical maps. Infeasible maps are retained.
+
+### Runtime measurement
+
+Execution time is measured using Python's perf_counter() and reported in milliseconds.
+
+Only the execution of the search algorithm is timed. Map generation, console output and visualisation are excluded from the measurement.
+
+Each algorithm is executed 10 times per map instance. The median execution time is recorded to reduce the influence of outliers.
+
+The execution order of the algorithms is randomised for each repetition using a fixed seed (42) to reduce potential order effects and ensure reprouducibility.
+
+### Experimental protocol
+
+A full factorial experimental design is used, combining three grid sizes, five obstacle densities and 100 random seeds.
+
+All three search algorithms are evaluated on each map instance, with 10 repitions per algorithm.
+
+This results in:
+- 1500 map instances
+- 45000 algorithm executions
+- 4500 observations in the final dataset
+
+Each observation records:
+- Algorithm and map parameters
+- Search status
+- Path length
+- Expanded nodes
+- Peak frontier size
+- Median execution time in milliseconds
+- Number of repetitions
+
+Results are exported to CSV for exploratory data analysis.
+
+Infeasible instances are retained, with missing path
+lengths rather than zero-length paths.
+
+## 6. Results
+
+Present results with figures and/or tables.
+
+- **Main results:** [TODO]
+- **Ablations / comparisons** (ablation=remove a component
+  of the system to check its impact): [TODO]
+- **Failure cases:** [TODO]
+
+Include at least one plot/table that directly addresses
+each research question.
+
+### Data validation
+
+The dataset contains 4500 observations, representing 45000 algortihm executions across 1500 map instances.
+
+No duplicate observations were identified.
+
+Missing values occur only in path_length, with 1407 missing values corresponding to unsuccessful searches.
+
+No observations were removed during data cleaning.
+
+All three algorithms agreed on the feasibility of every map instance. BFS and A* returned identical path lengths on all solvable maps. GBFS never returned a shorter path than BFS.
+
+No inconsistencies were identified.
+
+### Initial pilot experiment
+
+Grid size: 10x10
+Obstacle density: 20% (0.2)
+Random seed: 42
+
+| Metric | BFS | GBFS | A* |
+| --- | ---: | ---: | ---: |
+| Path length | 18 | 18 | 18 |
+| Expanded nodes | 73 | 23 | 54 |
+| Peak frontier size | 8 | 16 | 16 |
+
+All three algorithms found an optimal path.
+
+GBFS expanded 68,5% fewer nodes than BFS, while A* expanded 26.0% fewer nodes.
+
+However, both informed search algorithms had a larger peak frontier size than BFS.
+
+These preliminary results are based on a single map instance and cannot be generalised.
+
+### Map feasibility
+
+![Map_feasibility](img/feasibility.png)
+
+Map feasibility decreases substantially as obstacle density increases.
+
+Approximately 87% of maps remain solvable at 20% obstacle density, compared to approximately at 30% and only 3-8% at 40%.
+
+The three grid sizes exhibit similar trends, suggesting that obstacle densit has a stronger influence on feasibility within the tested settings.
+
+## 7. Discussion
+
+Interpret the results.
+
+- What do the results mean for the research question(s)?
+- What behaviors surprised you?
+
+## 8. Conclusion
+
+- **Answer to RQ(s):** [TODO]
+- **Key takeaway:** [TODO]
+
+## Reproducibility Checklist
+
+- [ ] Public repository link included
+- [ ] README includes setup (e.g. dependencies) + run instructions
+- [ ] Each member has non-trivial commits
+- [ ] Presentation slides
