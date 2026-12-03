@@ -277,12 +277,11 @@ Explain how you test your method.
 ### Decision 10: Experimental parameters
 | Parameter | Value |
 | --- | --- |
-| Grid sizes | 20x20, 50x50, 100x100 |
-| Obstacle densities | 0%, 10%, 20%, 30%, 40% |
+| Grid sizes (20x20, 50x50, 100x100) | 3 |
+| Obstacle densities (0%, 10%, 20%, 30%, 40%) | 5 |
 | Map instaces per combination | 100 |
-| Search algorithms | BFS, GBFS, A* |
-| Total map instances | 1500 |
-| Total algorithm executions | 4500 |
+| Search algorithms (BFS, GBFS, A*) | 3 |
+| **Total algorithm executions** | **4500** |
 
 **Rationale**:
 - Multiple grid sizes allow investigation of scalability
