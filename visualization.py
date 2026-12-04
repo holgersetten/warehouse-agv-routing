@@ -15,11 +15,11 @@ def draw_warehouse(ax, warehouse, path=None, expanded_states=None, title="Wareho
 
     grid = [
         [0 for _ in range(warehouse.width)]
-        for _ in range(warehouse.heigth)
+        for _ in range(warehouse.height)
     ]
 
     for x, y in warehouse.obstacles:
-        grid[x][y] = 1
+        grid[y][x] = 1
 
     if expanded_states:
         for x, y in expanded_states:
@@ -53,7 +53,7 @@ def visualize(warehouse, path=None, title="Warehouse"):
 
 # compares all algorithms on the same warehouse
 def visualize_comparison(warehouse):
-    fig, axes = plt.subplos(
+    fig, axes = plt.subplots(
         1, len(ALGORITHMS),
         figsize=(5 * len(ALGORITHMS), 5),
         squeeze=False

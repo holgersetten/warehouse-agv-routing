@@ -490,6 +490,15 @@ GBFS expanded 94.37% fewer nodes than BFS but produced paths that were on averag
 
 A* maintained an optimality gap of 0% while reducting the number of expanded nodes compared to BFS. GBFS achieved greated node reductions but generally produced longer paths when obstacles were present.
 
+### Qualitative visualisation
+
+A 20x20 grid with 20% obstacle density and seed 1 was selected because its GBFS optimality gap (15.79%) is close to the group mean (15.09%), making it a reasonably representative example in terms of path optimality.
+
+[Search comparison](img/search_comparison.png)
+*Figure: Comparison of search behaviour on the same warehouse map. Black cells represent obstacles, light blue cells represent expanded nodes, and the blue line represents the final path.*
+
+BFS expanded 303 nodes, while GBFS and A* expanedd 50 and 184, respectively. BFS and A* found a path of 38 steps, while GBFS found a path of 44 steps.
+
 ## 7. Discussion
 
 Interpret the results.
@@ -526,6 +535,12 @@ In a real warehouse, longer paths COULD lead to increased travel time and energy
 Again; the decrease in the optimality gap at 40% obstacle density should be interpreted with caution because very few maps were solvable.
 
 Overall, the results support H2.
+
+### Qualitative comparison
+
+The qualitative comparison illustrates the findings from RQ1 and RQ2. BFS explores a large part of the warehouse, while GBFS seraches more directly towards the goal but takes a longer route. A* explores a smaller area than BFS while maintaining path optimality.
+
+This is a selected example and should not be generalised to all warehouse layouts.
 
 ## 8. Conclusion
 

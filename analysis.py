@@ -310,8 +310,27 @@ def analyse_tradeoff(df):
     save_figure(fig, "tradeoff.png")
 
 
+# TEMP
+
+def find_example(df):
+    paths = df[df["status"] == "SUCCESS"].pivot(
+        index=MAP_KEYS,
+        columns="algorithm",
+        values="path_length"
+    )
+
+    examples = paths[
+        (paths.index.get_level_values("width") == 20) &
+        (paths.index.get_level_values("density") == 0.2) &
+        (paths["GBFS"] > paths["BFS"])
+    ]
+
+    print(examples.head(10))
+
+
 if __name__ == "__main__":
     df = load_data()
+    find_example(df)
     validate_data(df)
     validate_algorithms(df)
     analyse_feasibility(df)
