@@ -395,6 +395,24 @@ Approximately 87% of maps remain solvable at 20% obstacle density, compared to a
 
 The three grid sizes exhibit similar trends, suggesting that obstacle densit has a stronger influence on feasibility within the tested settings.
 
+### RQ1: Computational efficiency
+
+### RQ1 – Computational efficiency
+
+GBFS achieved the lowest mean execution time and expanded the fewest nodes across all tested combinations of grid size and obstacle density on solvable maps.
+
+BFS generally expanded fewer nodes as obstacle density increased, while GBFS exhibited the opposite overall trend. A* became increasingly efficient relative to BFS up to 30% obstacle density.
+
+Despite expanding fewer nodes than BFS, A* exhibited higher execution times at low obstacle densities. This may be attributed to the computational overhead of priority queue operations, heuristic calculations and path-cost management.
+
+BFS generally maintained the smallest peak frontier size, demonstrating that a reduction in expanded nodes does not necessarily translate into a smaller frontier.
+
+On unsolvable maps, all three algorithms recorded identical mean numbers of expanded nodes within each experimental group. BFS generally achieved the lowest execution time in these cases.
+
+Overall, the results partially support H1. Both informed search algorithms expanded fewer nodes than BFS on average on solvable maps. However, the expected reduction in relative advantage with increasing obstacle density was not consistently observed for A*.
+
+Results at 40% obstacle density should be interpreted cautiously due to the limited number of solvable instances.
+
 ## 7. Discussion
 
 Interpret the results.
