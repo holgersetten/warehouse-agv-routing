@@ -118,7 +118,7 @@ States with equal priorities are ordered lexicographically by their coordinates.
 | Infeasible instances| Retained|
 | Search algorithms | BFS, GBFS and A*|
 
-### Descision 01: Warehouse layout
+### Decision  01: Warehouse layout
 
 I will initially implement a grid environment with randomly distributed obstacles.
 
@@ -132,7 +132,7 @@ The environment will be designed independently of the map generation method, all
 
 Structured layouts are a planned extension, not part of the initial implementation.
 
-### Descision 02: State representation and movement cost
+### Decision  02: State representation and movement cost
 
 The state of the AGV is represented as a coordinate pair (x, y) in a two-dimensional grid.
 
@@ -147,7 +147,7 @@ Assumption:
 - Allows a controlled comparison of search algorithms.
 - Establishes a simple baseline for future extensions.
 
-### Descision 03: Action space
+### Decision  03: Action space
 
 The AGV operates in a 4-connected grid, allowing movement in four cardinal directions:
 North, South, East and West.
@@ -162,7 +162,7 @@ Each valid movement has a unit cost of 1.
 
 Diagonal movements are excluded from the initial model.
 
-### Descision 04: Observation space
+### Decision 04: Observation space
 
 The environment is fully observable. The AGV has complete knowledge of the warehouse layout, including all obstacles, its current position and the goal position.
 
@@ -175,7 +175,7 @@ Route planning is performed before movement begins.
 
 Partial observability is a potential future extension.
 
-### Descision 05: Initial state and goal test
+### Decision 05: Initial state and goal test
 Both states is fixed:
 - Initial state: (0, H-1)
 - Goal state: (W-1, 0)
@@ -191,7 +191,7 @@ The goal is reached when the AGV occupies the exact goal cell.
 - Enables controlled comparisons across maps.
 - Removes start and goal placement as an additional experimental variable.
 
-### Descision 06: Transition model
+### Decision 06: Transition model
 
 The environment is deterministic. Every valid action moves the AGV exactly one cell in the chosen cardinal direction.
 
@@ -208,7 +208,7 @@ Constraints:
 
 Stochastic movements are excluded from the initial model.
 
-### Descision 07: Objective function
+### Decision 07: Objective function
 
 The objective is to minimise the total path cost from the initial state to the goal state:
 
@@ -227,7 +227,7 @@ Since, in the initial model, every valid movement has a unit cost of 1, minimisi
 
 Travel time, energy consumption and collision risk are not explicitly optipmised in the intial model.
 
-### Descision 08: Infeasible instances
+### Decision 08: Infeasible instances
 
 Maps without a valid path between initial state and goal state are retained in the experiments.
 
@@ -242,7 +242,7 @@ Runtime and expanded nodes are recorded for both solvable and unsolvable instanc
 - Allows evaluation of unsuccessful searches.
 - Enables analysis of how obstacle density affects map feasibility.
 
-### Descision 09: Search algorithms
+### Decision 09: Search algorithms
 
 The initial model will compare three search algorithms:
 - Breadth-First Search (BFS)
@@ -281,7 +281,8 @@ Explain how you test your method.
 | Obstacle densities (0%, 10%, 20%, 30%, 40%) | 5 |
 | Map instaces per combination | 100 |
 | Search algorithms (BFS, GBFS, A*) | 3 |
-| **Total algorithm executions** | **4500** |
+| Repetitions | 10 |
+| **Total algorithm executions** | **45000** |
 
 **Rationale**:
 - Multiple grid sizes allow investigation of scalability
@@ -388,16 +389,15 @@ These preliminary results are based on a single map instance and cannot be gener
 ### Map feasibility
 
 ![Map_feasibility](img/feasibility.png)
+*Figure: Percentage of solvable maps based on 100 map instances per grid size and obstacle density*
 
-Map feasibility decreases substantially as obstacle density increases.
+Map feasibility decreases substantially as obstacle density increases. At 20% obstacle density, around 87% of maps remain solvable, compared to 53-56% at 30% and only 3-8% at 40%.
 
-Approximately 87% of maps remain solvable at 20% obstacle density, compared to approximately at 30% and only 3-8% at 40%.
+All three grid sizes show similar trends, suggesting that obstacle densit has a greater influence on feasibility than grid size in our experiments.
 
-The three grid sizes exhibit similar trends, suggesting that obstacle densit has a stronger influence on feasibility within the tested settings.
+At 40% obstacle density, only 8, 5 and 3 out of 100 maps were solvable for the 20x20, 50x50 and 100x100 gris, respectively. The average performance metrics for successfull searches at this density are therefore based on very few maps and should be interpreted with caution.
 
 ### RQ1: Computational efficiency
-
-### RQ1 – Computational efficiency
 
 GBFS achieved the lowest mean execution time and expanded the fewest nodes across all tested combinations of grid size and obstacle density on solvable maps.
 
@@ -411,7 +411,31 @@ On unsolvable maps, all three algorithms recorded identical mean numbers of expa
 
 Overall, the results partially support H1. Both informed search algorithms expanded fewer nodes than BFS on average on solvable maps. However, the expected reduction in relative advantage with increasing obstacle density was not consistently observed for A*.
 
-Results at 40% obstacle density should be interpreted cautiously due to the limited number of solvable instances.
+Reminder that results at 40% obstacle density should be interpreted cautiously due to the limited number of solvable instances.
+
+![Expanded nodes](img/expanded_nodes_success.png)
+*Figure: Mean number of expanded nodes on solvable maps across grid sizes and obstacle densities.*
+
+![Execution time](img/execution_time_ms_success.png)
+*Figure: Mean execution time in milliseconds on solvable maps across grid sizes and obstacle densities.*
+
+![Peak frontier size](img/peak_frontier_size_success.png)
+*Figure: Mean peak frontier size on solvable maps across grid sizes and obstacle densities.*
+
+### Relative node reduction
+
+GBFS consistently exhibited a decreasing relative advantage over BFS as obstacle density increased.
+
+In contrast, A* exhibited an increasing relative advantage up to 30% obstacle density across all three grid sizes.
+
+On 100x100 grids, GBFS reduces node expansions by 98.02% at 0% obstacle density and 82.15% at 40%. For A*, the reduction increased from 0.99% at 0% to 68.81% at 30%.
+
+These findings partially support H1, but contradict the predicted trend for A*.
+
+The results at 40% obstacle density should be interpreted cautiously due to small number of solvable instances.
+
+![Relative node reduction](img/node_reduction.png)
+*Figure: Mean percentage reduction in expanded nodes relative to BFS on solvable maps.*
 
 ## 7. Discussion
 
@@ -419,6 +443,20 @@ Interpret the results.
 
 - What do the results mean for the research question(s)?
 - What behaviors surprised you?
+
+### Interpretation of RQ1 Computational Efficiency
+
+One surprising result was that A* expanded increasingly fewer nodes relative to BFS as obstacle density increased up to 30%.
+
+On an empty grid, all nodes have the same f-value when reached through their shortest path. A* therefore has difficulties choosing which nodes to explore first. When two nodes have the same priority, the implementation chooses based on their coordinates.
+
+When obstacles are introduced, some nodes require longer paths to reach. This can create different f-values and help A* prioritise between nodes. This could explain (have not tested other tie breaking strategies) why A* performed better relative to BFS at higher obstacale densities.
+
+As obstacle density increases GBFS cannot move towards the goal as directly. Since Manhattan distance does not consider obstacles, GBFS may have to explore additional nodes to find a valid path. This could explain its decreasing advantage over BFS.
+
+On unsolvable maps, all three algorithms must explore the entire reachable area before determining that no path exists. Therefore, the heuristic does not reduce the number of expanded nodes. BFS is generally faster in these cases because if performs less work per node.
+
+It is important to note that different start and goal positions, heuristics and tie-breaking strategies could lead to different results.
 
 ## 8. Conclusion
 
