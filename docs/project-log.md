@@ -305,6 +305,34 @@ Fixed random seeds ensure reproducibility.
 
 All three algorithms are evaluatd on identical maps. Infeasible maps are retained.
 
+### Evaluation metrics
+
+#### Relative node reduction
+
+Relative node reduction measures how many fewer nodes an algorithm expands compared to BFS.
+
+$$
+R=\left(1-\frac{N_{\text{algorithm}}}{N_{\text{BFS}}}\right)\cdot100
+$$
+
+where $N$ is the number of expanded nodes.
+
+A positive value indicates fewer expanded nodes than BFS, while a negative value indicated more expanded nodes. A higher reduction indicates less search work.
+
+#### Relative optimality gap
+
+The relative optimality gap measures how much longer a path is compared to the optimal path found by BFS.
+
+$$
+G=\frac{L_{\text{algorithm}}-L_{\text{BFS}}}{L_{\text{BFS}}}\cdot100
+$$
+
+where $L$ is the path length.
+
+A gap of 0% indicates an optimal path, while a gap of 20% indicates that the path is 20% longer than the optimal path.
+
+Both metrics are calculated for each solvable map individually before calculating the mean for each combination of grid size, obstacle density and algorithm.
+
 ### Runtime measurement
 
 Execution time is measured using Python's perf_counter() and reported in milliseconds.
@@ -437,6 +465,31 @@ The results at 40% obstacle density should be interpreted cautiously due to smal
 ![Relative node reduction](img/node_reduction.png)
 *Figure: Mean percentage reduction in expanded nodes relative to BFS on solvable maps.*
 
+### RQ2: Efficiency-optimality trade-off
+
+BFS and A* found optimal paths on all 1031 solvable map instances, while GBFS found optimal paths in 32.59% of these instances.
+
+The mean optimality gap for GBFS increased with obstacle denstiy up to 30% across all three grid sizes. The largest individual optimality gap was 78.95%.
+
+![Relative optimality gap](img/optimality_gap.png)
+*Figure: Mean percentage deviation from the optimal path length on solvable maps*
+
+On 100x100 grids with 30% obstacle denstiy, the following results were observerd:
+
+| Metric | BFS | A* | GBFS |
+| ---: | ---: | ---: | ---: |
+| Mean expanded nodes | 6836 | 2131 | 385 |
+| Mean execution time (ms) | 7.622 | 4.151 | 0.662 |
+| Mean path length | 200.47 | 200.47 | 254.36 |
+| Mean optimality gap | 0% | 0% | 26.86% |
+
+GBFS expanded 94.37% fewer nodes than BFS but produced paths that were on average 26.86% longer than the optimal paths.
+
+![Trade-off](img/tradeoff.png)
+*Figure: Mean relative node reduction versus mean optimality gap on solvable maps. Each labelled point represents an obstacle density*
+
+A* maintained an optimality gap of 0% while reducting the number of expanded nodes compared to BFS. GBFS achieved greated node reductions but generally produced longer paths when obstacles were present.
+
 ## 7. Discussion
 
 Interpret the results.
@@ -457,6 +510,22 @@ As obstacle density increases GBFS cannot move towards the goal as directly. Sin
 On unsolvable maps, all three algorithms must explore the entire reachable area before determining that no path exists. Therefore, the heuristic does not reduce the number of expanded nodes. BFS is generally faster in these cases because if performs less work per node.
 
 It is important to note that different start and goal positions, heuristics and tie-breaking strategies could lead to different results.
+
+The results partly support H1. 
+
+### Interpretation of RQ2 Efficiency-Optimality Trade-Off
+
+The results show a clear trade-off between computational efficiency and path optimality
+
+GBFS prioritises nodes based only on their estimated distance to the goal, without considering how far the robot has already travelled. This explains why GBFS can find a solution quickly without necessarily finding the shortest path.
+
+A* considers both the accumulated cost and the estimated remaining distance. It therefore maintains path optimality while reducing the number of expanded nodes compared to BFS on average.
+
+In a real warehouse, longer paths COULD lead to increased travel time and energy consumption, though this is not measured in this experiment. Although GBFS reduces planning time, this advantage may be outweighed by the additional distance the robot must travel.
+
+Again; the decrease in the optimality gap at 40% obstacle density should be interpreted with caution because very few maps were solvable.
+
+Overall, the results support H2.
 
 ## 8. Conclusion
 

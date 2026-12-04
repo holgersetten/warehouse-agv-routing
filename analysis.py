@@ -3,8 +3,7 @@ import matplotlib.pyplot as plt
 
 from config import (
     GRID_SIZES, 
-    DENSITIES, 
-    ALGORITHMS, 
+    DENSITIES,
     RESULTS_PATH, 
     IMG_DIR
 )
@@ -41,9 +40,16 @@ def create_subplots():
     fig, axes = plt.subplots(
         1, len(GRID_SIZES), 
         figsize=(5 * len(GRID_SIZES), 5),
-        squeeze=False
+        squeeze=False,
+        sharey=True
     )
     return fig, axes[0]
+
+def calculate_node_reduction(nodes):
+    return (1 - nodes.div(nodes["BFS"], axis=0)) * 100
+
+def calculate_optimality_gap(paths):
+    return (paths.div(paths["BFS"], axis=0) - 1) * 100
 
 
 # ANALYSIS METHODS
@@ -176,10 +182,7 @@ def analyse_node_reduction(df):
         values="expanded_nodes"
     )
 
-    reduction = pd.DataFrame({
-        "GBFS": (1 - nodes["GBFS"] / nodes["BFS"]) * 100,
-        "A*": (1 - nodes["A*"] / nodes["BFS"]) * 100      
-    })
+    reduction = calculate_node_reduction(nodes).drop(columns="BFS")
 
     summary = reduction.groupby(
         ["width", "density"]
@@ -197,7 +200,7 @@ def analyse_node_reduction(df):
 
     fig.suptitle("Expanded node reduction relative to BFS")
     save_figure(fig, "node_reduction.png")
-    
+
 
 def analyse_variability(df):
     print("\n--- COMPUTATIONAL VARIABILITY ---")
@@ -211,6 +214,102 @@ def analyse_variability(df):
     summary.to_csv(RESULTS_PATH.parent / "efficiency_summary.csv")
 
 
+def analyse_optimality(df):
+    print("\n--- RQ2: PATH OPTIMALITY ---")
+
+    solvable = df[df["status"] == "SUCCESS"]
+
+    paths = solvable.pivot(
+        index=MAP_KEYS,
+        columns="algorithm",
+        values="path_length"
+    )
+
+    # calculates percentage deviation from the optimal length
+    # (BFS) for each map
+    gaps = calculate_optimality_gap(paths)
+
+    summary = gaps.groupby(
+        ["width", "density"]
+    ).mean()
+
+    print("\nMean path length:")
+    print(paths.groupby(["width", "density"]).mean().round(2))
+
+    print("\nMean optimality gap (%):")
+    print(summary.round(2))
+
+    print("\nMaximum optimality gap (%):")
+    print(gaps.max().round(2))
+
+    print("\nOptimal solutions (%):")
+    print((gaps == 0).mean().mul(100).round(2))
+
+    fig, axes = create_subplots()
+
+    for ax, size in zip(axes, GRID_SIZES):
+        summary.loc[size].plot(ax=ax, marker="o")
+
+        configure_axis(
+            ax,
+            f"{size}x{size}",
+            "Optimality gap (%)"
+        )
+
+    fig.suptitle("Relative optimality gap")
+    save_figure(fig, "optimality_gap.png")
+
+def analyse_tradeoff(df):
+    solvable = df[df["status"] == "SUCCESS"]
+
+    nodes = solvable.pivot(
+        index=MAP_KEYS,
+        columns="algorithm",
+        values="expanded_nodes"
+    )
+
+    paths = solvable.pivot(
+        index=MAP_KEYS,
+        columns="algorithm",
+        values="path_length"
+    )
+
+    reduction = calculate_node_reduction(nodes)
+    gaps = calculate_optimality_gap(paths)
+
+    mean_reduction = reduction.groupby(["width", "density"]).mean()
+    mean_gaps = gaps.groupby(["width", "density"]).mean()
+
+    fig, axes = create_subplots()
+
+    for ax, size in zip(axes, GRID_SIZES):
+        for algorithm in mean_gaps.columns:
+            x = mean_reduction.loc[size, algorithm]
+            y = mean_gaps.loc[size, algorithm]
+
+            ax.scatter(x, y, label=algorithm)
+
+            if algorithm != "BFS":
+                for density in x.index:
+                    ax.annotate(
+                        f"{density:.0%}",
+                        (x.loc[density], y.loc[density]),
+                        xytext=(4, 5),
+                        textcoords="offset points"
+                    )
+
+        ax.set_title(f"{size}x{size}")
+        ax.set_xlabel("Node reduction (%)")
+        ax.set_ylabel("Optimality gap (%)")
+        ax.set_xlim(-5, 110)
+        ax.set_ylim(-2, 35)
+        ax.grid(alpha=0.3)
+        ax.legend()
+
+    fig.suptitle("Efficiency-optimality trade-off")
+    save_figure(fig, "tradeoff.png")
+
+
 if __name__ == "__main__":
     df = load_data()
     validate_data(df)
@@ -219,3 +318,5 @@ if __name__ == "__main__":
     analyse_efficiency(df)
     analyse_node_reduction(df)
     analyse_variability(df)
+    analyse_optimality(df)
+    analyse_tradeoff(df)
