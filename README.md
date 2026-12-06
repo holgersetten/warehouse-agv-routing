@@ -51,6 +51,7 @@ The analysis script reads `results/results.csv`, writes a summary to
 ## Report and slides
 
 [Report (PDF)](docs/report.pdf)
+
 [Slides (PDF)](docs/slides.pdf)
 
 ## Author
@@ -58,6 +59,3 @@ The analysis script reads `results/results.csv`, writes a summary to
 Holger Setten — 226092
 
 Artificial Intelligence and Data Science, UNIMORE
-=======
-
->>>>>>> main
