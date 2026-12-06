@@ -5,29 +5,29 @@ from time import perf_counter
 from statistics import median
 
 from warehouse import Warehouse
-from search import bfs, gbfs, astar
 
-SIZES = [20, 50, 100]
-DENSITIES = [0.0, 0.1, 0.2, 0.3, 0.4]
-NUM_SEEDS = 100
-SHUFFLE_SEED = 42
-REPETITIONS = 10
+from config import (
+    GRID_SIZES,
+    DENSITIES,
+    SEEDS,
+    REPETITIONS,
+    SHUFFLE_SEED,
+    ALGORITHMS,
+    RESULTS_DIR,
+    RESULTS_PATH
+)
 
-ALGORITHMS = {
-    "BFS" : bfs,
-    "GBFS" : gbfs,
-    "A*" : astar
-}
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 def run_experiments():
     results = []
     rng = random.Random(SHUFFLE_SEED)
 
-    for size in SIZES:
+    for size in GRID_SIZES:
         for density in DENSITIES:
             print(f"Running: {size}x{size}, density={density}")
 
-            for seed in range(NUM_SEEDS):
+            for seed in SEEDS:
                 warehouse = Warehouse(
                     width=size,
                     height=size,
@@ -75,7 +75,7 @@ def run_experiments():
     return results
 
 def save_results(results):
-    with open("results.csv", "w", newline="") as file:
+    with open(RESULTS_PATH, "w", newline="") as file:
         writer = csv.DictWriter(
             file,
             fieldnames=results[0].keys()
@@ -88,5 +88,5 @@ if __name__ == "__main__":
     results = run_experiments()
     save_results(results)
 
-    print(f"Completed {len(results) * REPETITIONS} experiments.")
-    print(f"Saved {len(results)} rows to results.csv")
+    print(f"Completed {len(results) * REPETITIONS} algorithm executions.")
+    print(f"Saved {len(results)} rows to {RESULTS_PATH}")

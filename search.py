@@ -1,7 +1,24 @@
 from collections import deque
 import heapq
 
-def bfs(warehouse):
+# HELPER METHODS
+
+def reconstruct_path(parent, goal):
+    path = []
+    current = goal
+
+    while current is not None:
+        path.append(current)
+        current = parent[current]
+
+    return path[::-1]
+
+def manhattan(state, goal):
+    return abs(state[0] - goal[0]) + abs(state[1] - goal[1])
+
+# ALGORITHMS
+
+def bfs(warehouse, track_expanded=False):
     start = warehouse.start
     goal = warehouse.goal
 
@@ -10,6 +27,7 @@ def bfs(warehouse):
     parent = {start: None}
 
     expanded_nodes = 0
+    expanded_states = set() if track_expanded else None
     peak_frontier_size = 1
 
     while frontier:
@@ -23,9 +41,13 @@ def bfs(warehouse):
                 "path" : path,
                 "path_length" : len(path) - 1,
                 "expanded_nodes" : expanded_nodes,
-                "peak_frontier_size" : peak_frontier_size
+                "peak_frontier_size" : peak_frontier_size,
+                "expanded_states": expanded_states
              }
         expanded_nodes += 1
+
+        if track_expanded:
+            expanded_states.add(current)
 
         for neighbour in warehouse.get_neighbours(current):
             if neighbour not in visited:
@@ -42,10 +64,11 @@ def bfs(warehouse):
         "path" : None,
         "path_length" : None,
         "expanded_nodes" : expanded_nodes,
-        "peak_frontier_size" : peak_frontier_size
+        "peak_frontier_size" : peak_frontier_size,
+        "expanded_states": expanded_states
     }
 
-def gbfs(warehouse):
+def gbfs(warehouse, track_expanded=False):
     start = warehouse.start
     goal = warehouse.goal
 
@@ -54,6 +77,7 @@ def gbfs(warehouse):
     parent = {start: None}
 
     expanded_nodes = 0
+    expanded_states = set() if track_expanded else None
     peak_frontier_size = 1
 
     while frontier:
@@ -67,10 +91,14 @@ def gbfs(warehouse):
                 "path" : path,
                 "path_length" : len(path) - 1,
                 "expanded_nodes" : expanded_nodes,
-                "peak_frontier_size" : peak_frontier_size
+                "peak_frontier_size" : peak_frontier_size,
+                "expanded_states": expanded_states
             }
 
         expanded_nodes += 1
+
+        if track_expanded:
+            expanded_states.add(current)
 
         for neighbour in warehouse.get_neighbours(current):
             if neighbour not in visited:
@@ -90,10 +118,11 @@ def gbfs(warehouse):
     "path": None,
     "path_length": None,
     "expanded_nodes": expanded_nodes,
-    "peak_frontier_size": peak_frontier_size
+    "peak_frontier_size": peak_frontier_size,
+    "expanded_states": expanded_states
 }
 
-def astar(warehouse):
+def astar(warehouse, track_expanded=False):
     start = warehouse.start
     goal = warehouse.goal
 
@@ -102,6 +131,7 @@ def astar(warehouse):
     g_score = {start: 0}                            # best known cost from start to every node
 
     expanded_nodes = 0
+    expanded_states = set() if track_expanded else None
     peak_frontier_size = 1
 
     while frontier:
@@ -118,10 +148,14 @@ def astar(warehouse):
                 "path" : path,
                 "path_length" : len(path) - 1,
                 "expanded_nodes" : expanded_nodes,
-                "peak_frontier_size" : peak_frontier_size
+                "peak_frontier_size" : peak_frontier_size,
+                "expanded_states": expanded_states
             }
 
         expanded_nodes += 1
+
+        if track_expanded:
+            expanded_states.add(current)
 
         for neighbour in warehouse.get_neighbours(current):
             tentative_g = current_g + 1                          # tentative_g = cost if we go via current node
@@ -146,18 +180,6 @@ def astar(warehouse):
         "path": None,
         "path_length": None,
         "expanded_nodes": expanded_nodes,
-        "peak_frontier_size": peak_frontier_size
+        "peak_frontier_size": peak_frontier_size,
+        "expanded_states": expanded_states
     }
-
-def reconstruct_path(parent, goal):
-    path = []
-    current = goal
-
-    while current is not None:
-        path.append(current)
-        current = parent[current]
-
-    return path[::-1]
-
-def manhattan(state, goal):
-    return abs(state[0] - goal[0]) + abs(state[1] - goal[1])
