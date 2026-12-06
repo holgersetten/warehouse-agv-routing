@@ -56,6 +56,6 @@ The analysis script reads `results/results.csv`, writes a summary to
 
 ## Author
 
-Holger Setten — 226092
+Holger Setten, n. 226092
 
 Artificial Intelligence and Data Science, UNIMORE
