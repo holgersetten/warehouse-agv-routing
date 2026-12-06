@@ -263,12 +263,3 @@ Under the tested conditions, A* provides a suitable balance between computationa
 [1] Russell, S. J., & Norvig, P. Artificial Intelligence: A Modern Approach. 4th edition, Pearson, Chapter 3: Solving Problems by Searching.
 
 [2] Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A Formal Basis for the Heuristic Determination of Minimum Cost Paths. IEEE Transactions on Systems Science and Cybernetics, 4(2), 100–107. https://doi.org/10.1109/TSSC.1968.300136
-
-## Reproducibility Checklist
-
-TODO
-
-- [ ] Public repository link included
-- [ ] README includes setup (e.g. dependencies) + run instructions
-- [ ] Each member has non-trivial commits
-- [ ] Presentation slides
