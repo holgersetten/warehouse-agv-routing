@@ -23,7 +23,7 @@
 - **Research question(s) (RQ1, RQ2, ...):** [TODO]
 - **Contributions (bullet list):** [TODO]
 
-### Computational efficiency
+### RQ1: Computational efficiency
 
 **RQ1**:
 >"How does obstacle density influence the computational efficiency of BFS, GBFS and A*?"
@@ -35,7 +35,7 @@
 
 **H1**: GBFS and A* are expected to expand fewer nodes than BFS on solvable maps. However, their relative advantage is expected to decrease as obstacle density increases (because Manhattan distance does not take obstacles into consideration).
 
-### Efficiency-optimality trafe-off
+### RQ2: Efficiency-optimality trafe-off
 
 **RQ2**:
 
@@ -54,6 +54,14 @@
 - Explain if and how your work differs (problem setting,
   method, evaluation, constraints, etc.).
 
+Search algorithms are a fundamental part of artificial intelligence and can be used to solve pathfinding problems.
+
+Russel and Norvig [1] distinguish between uninformed and informed search. Uninformed search algorithms, such as BFS, explore the search space without estimating the remaining distance to the goal. Informed search algorithms, such as GBFS and A*, use heuristics to guide the search.
+
+A* was introduced by Hart, Nilsson and Raphael in 1968 [2]. The algorithm combines the cost of reaching a state with an estimate of the remaining cost to the goal.
+
+Rather than developing a new search algorithm, this project compares existing algorithms in a simulated warehouse environment. The main focus is how obstacle density and grid size affect comptational efficiency and path optimality.
+
 ## 3. Problem Definition
 
 Clearly define the computational problem you are solving.
@@ -66,6 +74,43 @@ If applicable, provide a formalization (e.g., state space,
 action set, transition model, reward/cost, termination
 condition).
 
+### Assumptions
+
+- A single AGV operates in a two-dimensional grid.
+- Obstacles are static
+- The environment is fully observable
+- Movement is deterministic
+- Each valid movement has a cost of 1
+
+### Problem formalisation
+
+| Component | Definition |
+| ---: | ---: |
+| State space | All unoccupied grid cells (x, y) |
+| Initial state | (0, H - 1) |
+| Goal state | (W - 1, 0) |
+| Actions | North, South, East and West |
+| Transition model | Move one cell in the selected direction |
+| Constraints | No movement through obstacles or outside grid boundaries |
+| Movement cost | 1 per valid movement |
+| Termination | Goal reached or frontier exhausted |
+
+W and H represent the width and height of the warehouse.
+
+### Objective function
+
+The objective is to minimise the total path cost:
+
+$$
+C(P)=\sum_{i=1}^{n}c_i=n
+$$
+
+Since each movement has a unit cost, minimising the total cost is equivalent to minimising the path length.
+
+### Baseline
+
+BFS is used as the baseline for both computational efficiency and path optimality, as it guarantees an optimal path under uniform movement costs.
+
 ## 4. Method
 
 Describe what you implemented and why.
@@ -74,6 +119,7 @@ Describe what you implemented and why.
 - **Algorithms / models:** [TODO]
 - **Key design choices (and **Rationale**):** [TODO]
 - **Hyperparameters / settings:** [TODO]
+
 
 ### Breadth-First Search (BFS)
 
@@ -553,3 +599,11 @@ This is a selected example and should not be generalised to all warehouse layout
 - [ ] README includes setup (e.g. dependencies) + run instructions
 - [ ] Each member has non-trivial commits
 - [ ] Presentation slides
+
+## 9. References
+
+## References
+
+[1] Russell, S. J., & Norvig, P. Artificial Intelligence: A Modern Approach. 4th edition, Pearson, Chapter 3: Solving Problems by Searching.
+
+[2] Hart, P. E., Nilsson, N. J., & Raphael, B. (1968). A Formal Basis for the Heuristic Determination of Minimum Cost Paths. IEEE Transactions on Systems Science and Cybernetics, 4(2), 100–107. https://doi.org/10.1109/TSSC.1968.300136
