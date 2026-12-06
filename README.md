@@ -1,4 +1,3 @@
-<<<<<<< 4/data-analysis
 # Warehouse AGV Routing
 
 A comparative study of BFS, GBFS and A* for warehouse AGV
